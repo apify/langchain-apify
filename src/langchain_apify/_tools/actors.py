@@ -42,11 +42,15 @@ class ApifyActorsTool(BaseTool):
 
     For details, see https://docs.apify.com/integrations/langchain
 
+    The tool returns the Actor's dataset items as JSON wrapped in untrusted
+    content markers, or as a list with ``mark_output_untrusted=False``.
+
     Example:
         .. code-block:: python
 
             from langchain.agents import create_agent
             from langchain_apify import ApifyActorsTool
+            from langchain_openai import ChatOpenAI
 
             tool = ApifyActorsTool(actor_id="apify/rag-web-browser")
             # Use the tool directly to call the Apify Actor
@@ -55,8 +59,8 @@ class ApifyActorsTool(BaseTool):
             )
 
             # Use the tool with an agent
-            tools = [tool]
-            agent = create_agent(model, tools)
+            model = ChatOpenAI(model="gpt-5.4-mini")
+            agent = create_agent(model, [tool])
 
             for chunk in agent.stream(
                 {"messages": [("human", "search for what is Apify?")]},

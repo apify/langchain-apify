@@ -43,7 +43,7 @@ class ApifyWrapper(BaseModel):
                 actor_id="apify/website-content-crawler",
                 run_input={
                     "startUrls": [
-                        {"url": "https://python.langchain.com/docs/introduction/"}
+                        {"url": "https://docs.apify.com"}
                     ],
                     "maxCrawlPages": 10,
                     "crawlerType": "cheerio"

@@ -195,7 +195,7 @@ search = ApifyGoogleSearchTool(max_total_charge_usd=0.50)
 actor = ApifyActorsTool('apify/rag-web-browser', max_total_charge_usd=0.50)
 ```
 
-`ApifySearchRetriever` takes the same argument, and the `ApifyWrapper` call methods take it per call.
+`ApifySearchRetriever` and `ApifyCrawlLoader` take the same argument, and the `ApifyWrapper` call methods take it per call.
 
 Some Actors require a higher limit. For example, `apify/e-commerce-scraping-tool` needs at least $1.00. A run with a limit below the Actor's minimum fails with "Maximum cost per run is less than the allowed minimum".
 
@@ -301,7 +301,7 @@ apify = ApifyWrapper()
 loader = apify.call_actor(
     actor_id='apify/website-content-crawler',
     run_input={
-        'startUrls': [{'url': 'https://python.langchain.com/docs/get_started/introduction'}],
+        'startUrls': [{'url': 'https://docs.apify.com'}],
         'maxCrawlPages': 10,
         'crawlerType': 'cheerio',
     },
