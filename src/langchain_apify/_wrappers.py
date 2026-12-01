@@ -151,6 +151,8 @@ class ApifyWrapper(BaseModel):
                 memory_mbytes=memory_mbytes,
                 run_timeout=run_timeout,
                 max_total_charge_usd=_charge_limit(max_total_charge_usd),
+                # Without it, apify-client streams the Actor's log to the caller's console.
+                logger=None,
             )
         ) is None:
             msg = f'Failed to call Actor {actor_id}.'
@@ -204,6 +206,8 @@ class ApifyWrapper(BaseModel):
                 memory_mbytes=memory_mbytes,
                 run_timeout=run_timeout,
                 max_total_charge_usd=_charge_limit(max_total_charge_usd),
+                # Without it, apify-client streams the Actor's log to the caller's console.
+                logger=None,
             )
         ) is None:
             msg = f'Failed to call Actor {actor_id}.'

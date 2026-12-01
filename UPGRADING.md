@@ -73,7 +73,7 @@ When the Actor run finishes with any status other than `SUCCEEDED`, `ApifyActors
 tool = ApifyActorsTool('apify/rag-web-browser', handle_tool_error=True)
 ```
 
-`ApifyActorsTool` also no longer prints the Actor's log to your console while the run is in progress.
+`ApifyActorsTool`, `ApifyWrapper.call_actor` and `ApifyWrapper.acall_actor` also no longer print the Actor's log to your console while the run is in progress.
 
 ## The deprecated token names still work
 

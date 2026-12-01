@@ -209,3 +209,17 @@ def test_call_actor_rejects_an_invalid_charge_limit(
             max_total_charge_usd=value,
         )
     sync_client.actor.return_value.call.assert_not_called()
+
+
+def test_call_actor_does_not_stream_the_actor_log(wrapper: tuple[ApifyWrapper, MagicMock, MagicMock]) -> None:
+    """apify-client streams the run's log to a logger unless `logger=None` is passed."""
+    apify_wrapper, sync_client, _ = wrapper
+    apify_wrapper.call_actor(actor_id='apify/hello-world', run_input={}, dataset_mapping_function=_noop_mapping)
+    assert sync_client.actor.return_value.call.call_args.kwargs['logger'] is None
+
+
+async def test_acall_actor_does_not_stream_the_actor_log(wrapper: tuple[ApifyWrapper, MagicMock, MagicMock]) -> None:
+    """apify-client streams the run's log to a logger unless `logger=None` is passed."""
+    apify_wrapper, _, async_client = wrapper
+    await apify_wrapper.acall_actor(actor_id='apify/hello-world', run_input={}, dataset_mapping_function=_noop_mapping)
+    assert async_client.actor.return_value.call.call_args.kwargs['logger'] is None
