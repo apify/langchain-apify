@@ -148,7 +148,7 @@ inline-quotes = "single"
 runtime-evaluated-base-classes = [
     "pydantic.BaseModel",
     "langchain_core.tools.BaseTool",
-    "langchain_apify.tools.base._ApifyGenericTool",
+    "langchain_apify._tools.base._ApifyGenericTool",
 ]
 
 [tool.ruff.lint.pylint]

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from apify_client import ApifyClient, ApifyClientAsync
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+from langchain_apify._document_loaders import ApifyDatasetLoader
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
 from langchain_apify._utils import (
     _apify_token_secret_factory,
@@ -14,7 +15,6 @@ from langchain_apify._utils import (
     _resolve_deprecated_token,
     _run_timeout,
 )
-from langchain_apify.document_loaders import ApifyDatasetLoader
 
 if TYPE_CHECKING:
     from collections.abc import Callable

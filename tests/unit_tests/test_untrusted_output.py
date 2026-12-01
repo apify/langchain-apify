@@ -273,8 +273,8 @@ def actors_tool_client() -> Iterator[MagicMock]:
     apify_client.run.return_value.dataset.return_value.list_items.return_value.items = _ITEMS
     build = {'actorDefinition': {'input': {'type': 'object', 'properties': {}}}}
     with (
-        patch('langchain_apify.tools.actors._create_apify_client', return_value=apify_client),
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value=build),
+        patch('langchain_apify._tools.actors._create_apify_client', return_value=apify_client),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value=build),
     ):
         yield apify_client
 

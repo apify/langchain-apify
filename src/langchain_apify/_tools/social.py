@@ -26,13 +26,13 @@ from langchain_apify._constants import (
     _MAX_ITEMS_CAP,
 )
 from langchain_apify._error_messages import _NOTICE_TWITTER_DEMO
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
 from langchain_apify._types import (  # runtime-needed: pydantic Field annotations
     InstagramSearchType,
     TikTokSearchType,
     TwitterSearchMode,
     TwitterSort,
 )
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool

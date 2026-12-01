@@ -40,7 +40,7 @@ def wrapper() -> Iterator[tuple[ApifyWrapper, MagicMock, MagicMock]]:
     async_client.task.return_value.call = AsyncMock(return_value=SUCCEEDED_RUN)
 
     # The validator creates the sync client first, then the async one.
-    with patch('langchain_apify.wrappers._create_apify_client', side_effect=[sync_client, async_client]):
+    with patch('langchain_apify._wrappers._create_apify_client', side_effect=[sync_client, async_client]):
         yield ApifyWrapper(apify_token='test-token'), sync_client, async_client
 
 

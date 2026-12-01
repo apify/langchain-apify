@@ -27,8 +27,8 @@ from langchain_apify import (
 from langchain_apify._client import ApifyToolsClient
 from langchain_apify._constants import _RAG_MAX_RESULTS_CAP
 from langchain_apify._error_messages import _NOTICE_TWITTER_DEMO
-from langchain_apify.tools.base import _ApifyGenericTool
-from langchain_apify.tools.social import _has_demo_items
+from langchain_apify._tools.base import _ApifyGenericTool
+from langchain_apify._tools.social import _has_demo_items
 from tests.unit_tests.conftest import SAMPLE_ITEMS, SUCCEEDED_RUN, make_tool
 
 # ---------------------------------------------------------------------------

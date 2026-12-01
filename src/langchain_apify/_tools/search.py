@@ -33,14 +33,14 @@ from langchain_apify._constants import (
     _MAX_ITEMS_CAP,
     _RAG_MAX_RESULTS_CAP,
 )
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
+from langchain_apify._tools.core import _DESC_RUN_TIMEOUT_SECS
 from langchain_apify._types import (  # runtime-needed: pydantic Field annotations
     CrawlerType,
     EcommerceUrlType,
     YouTubeSearchType,
 )
 from langchain_apify._utils import _extract_content, _extract_source, _safe_title
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
-from langchain_apify.tools.core import _DESC_RUN_TIMEOUT_SECS
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool

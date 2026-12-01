@@ -22,7 +22,7 @@ from langchain_apify._constants import (
     _MAX_MEMORY_MBYTES_CAP,
     _MAX_TIMEOUT_SECS_CAP,
 )
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool

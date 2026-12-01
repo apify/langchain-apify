@@ -2,7 +2,7 @@
 
 This file provides guidance to programming agents when working with code in this repository.
 
-[LangChain](https://www.langchain.com/) integration for the [Apify](https://apify.com/) platform, published on PyPI as `langchain-apify`. The public API is what `src/langchain_apify/__init__.py` exports. The generic tools live in `tools/core.py`, `tools/search.py` and `tools/social.py` on the `_ApifyGenericTool` base in `tools/base.py`, the legacy `ApifyActorsTool` in `tools/actors.py`, `ApifyWrapper` in `wrappers.py`, the loaders in `document_loaders.py`, and `ApifySearchRetriever` in `retrievers.py`. Modules whose names start with `_` are private.
+[LangChain](https://www.langchain.com/) integration for the [Apify](https://apify.com/) platform, published on PyPI as `langchain-apify`. The public API is what `src/langchain_apify/__init__.py` exports in `__all__`; every other module is private (its name starts with `_`), and `tests/unit_tests/test_public_api.py` keeps it that way. The generic tools live in `_tools/core.py`, `_tools/search.py` and `_tools/social.py` on the `_ApifyGenericTool` base in `_tools/base.py`, the legacy `ApifyActorsTool` in `_tools/actors.py`, `ApifyWrapper` in `_wrappers.py`, the loaders in `_document_loaders.py`, and `ApifySearchRetriever` in `_retrievers.py`.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for issue, commit and PR conventions, and [DEVELOPMENT.md](DEVELOPMENT.md) for setup, tasks and tests. Both apply to agents too.
 

@@ -14,6 +14,7 @@ from langchain_core.tools import BaseTool
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr, create_model
 
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
+from langchain_apify._tools.base import _mark_untrusted
 from langchain_apify._utils import (
     _MAX_DESCRIPTION_LEN,
     _actor_id_to_tool_name,
@@ -24,7 +25,6 @@ from langchain_apify._utils import (
     _resolve_apify_token,
     _resolve_deprecated_token,
 )
-from langchain_apify.tools.base import _mark_untrusted
 
 if TYPE_CHECKING:
     from langchain_core.callbacks import (

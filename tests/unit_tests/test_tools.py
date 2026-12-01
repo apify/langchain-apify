@@ -11,8 +11,7 @@ from pydantic import BaseModel
 
 from langchain_apify import APIFY_CORE_TOOLS
 from langchain_apify._client import ApifyToolsClient
-from langchain_apify._utils import _actor_id_to_tool_name
-from langchain_apify.tools import (
+from langchain_apify._tools import (
     ApifyActorsTool,
     ApifyGetDatasetItemsTool,
     ApifyRunActorAndGetDatasetTool,
@@ -21,7 +20,8 @@ from langchain_apify.tools import (
     ApifyRunTaskTool,
     ApifyScrapeUrlTool,
 )
-from langchain_apify.tools.base import _ApifyGenericTool, _run_meta
+from langchain_apify._tools.base import _ApifyGenericTool, _run_meta
+from langchain_apify._utils import _actor_id_to_tool_name
 from tests.unit_tests.conftest import RUNNING_RUN, SAMPLE_ITEMS, SUCCEEDED_RUN, make_tool
 
 if TYPE_CHECKING:
@@ -35,7 +35,7 @@ def test_apify_actors_tool_instance() -> None:
         checks if the instance is created correctly.
     """
     with (
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value={}),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value={}),
         patch.object(
             ApifyActorsTool,
             '_create_description',
@@ -84,7 +84,7 @@ def apify_actors_tool_fixture() -> Generator[ApifyActorsTool, None, None]:
         ApifyActorsTool: An instance of the ApifyActorsTool.
     """
     with (
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value={}),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value={}),
         patch.object(
             ApifyActorsTool,
             '_create_description',
