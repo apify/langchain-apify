@@ -1,31 +1,23 @@
-> 🎉 **Apify MCP server released!** 🎉
->
-> Apify has released its MCP ([Model Context Protocol](https://modelcontextprotocol.io)) server, which offers more features. You can use it through the [LangChain MCP Adapter](https://github.com/langchain-ai/langchain-mcp-adapters). It allows you to run Apify Actors, access Apify storage, search and read Apify documentation, and much more.
->
-> ### 👉 [https://mcp.apify.com](https://mcp.apify.com) 👈
+<h1 align="center">langchain-apify</h1>
 
-<div align="center">
+<p align="center">
+  <strong>The official integration of the <a href="https://apify.com/">Apify</a> platform with <a href="https://www.langchain.com/">LangChain</a>.</strong>
+</p>
 
-<picture>
-  <img alt="Apify logo" src="https://raw.githubusercontent.com/apify/langchain-apify/refs/heads/main/docs/apify-logo.png" width="20%" height="20%">
-</picture>
-
-LangChain Apify: A full-stack scraping platform built on Apify's infrastructure and LangChain's AI tools. Maintained by [Apify](https://apify.com).
-
-<h3>
-
-[Apify](https://apify.com) | [Documentation](https://docs.apify.com/platform/integrations/langchain) | [LangChain](https://langchain.com)
-
-</h3>
-
-[![GitHub Repo stars](https://img.shields.io/github/stars/apify/langchain-apify)](https://github.com/apify/langchain-apify/stargazers)
-[![Tests](https://github.com/apify/langchain-apify/actions/workflows/on_main.yaml/badge.svg?branch=main)](https://github.com/apify/langchain-apify/actions/workflows/on_main.yaml)
-
-</div>
-
----
+<p align="center">
+  <a href="https://pypi.org/project/langchain-apify/"><img src="https://badge.fury.io/py/langchain-apify.svg" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/langchain-apify/"><img src="https://img.shields.io/pypi/dm/langchain-apify" alt="PyPI downloads"></a>
+  <a href="https://pypi.org/project/langchain-apify/"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python versions"></a>
+  <a href="https://github.com/apify/langchain-apify/actions/workflows/on_main.yaml"><img src="https://github.com/apify/langchain-apify/actions/workflows/on_main.yaml/badge.svg?branch=main" alt="Build status"></a>
+  <a href="https://github.com/apify/langchain-apify/blob/main/LICENSE"><img src="https://img.shields.io/pypi/l/langchain-apify" alt="License"></a>
+  <a href="https://discord.gg/jyEM2PRvMU"><img src="https://img.shields.io/discord/801163717915574323?label=discord" alt="Chat on Discord"></a>
+</p>
 
 Build web scraping and automation workflows in Python by connecting Apify Actors with LangChain. This package gives you programmatic access to Apify's infrastructure: run scraping tasks, handle datasets, and use the API directly through LangChain's tools.
+
+For a step-by-step guide, see the [LangChain integration](https://docs.apify.com/integrations/langchain) page in the Apify documentation.
+
+> **Apify MCP server:** Apify also runs an MCP ([Model Context Protocol](https://modelcontextprotocol.io)) server at [mcp.apify.com](https://mcp.apify.com), which you can use from LangChain through the [LangChain MCP Adapter](https://github.com/langchain-ai/langchain-mcp-adapters). It runs Apify Actors, accesses Apify storage, and searches Apify documentation.
 
 ## Agentic LLMs
 
@@ -321,7 +313,7 @@ loader = apify.call_actor(
 documents = loader.load()
 ```
 
-For more information, see the [Apify LangChain integration documentation](https://docs.apify.com/platform/integrations/langchain).
+For more information, see the [Apify LangChain integration documentation](https://docs.apify.com/integrations/langchain).
 
 ## Note for Apify Actor developers
 

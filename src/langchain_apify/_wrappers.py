@@ -29,7 +29,7 @@ class ApifyWrapper(BaseModel):
     with your API key, or pass ``apify_token`` as a named parameter to the
     constructor.
 
-    For details, see https://docs.apify.com/platform/integrations/langchain
+    For details, see https://docs.apify.com/integrations/langchain
 
     Example:
         .. code-block:: python
