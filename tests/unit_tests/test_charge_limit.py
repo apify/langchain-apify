@@ -106,6 +106,7 @@ def _actors_tool(max_total_charge_usd: float | None = None) -> tuple[ApifyActors
         tool = ApifyActorsTool(
             'apify/hello-world', apify_token='dummy-token', max_total_charge_usd=max_total_charge_usd
         )
+    apify_client.actor.return_value.call.return_value = SUCCEEDED_RUN
     apify_client.run.return_value.dataset.return_value.list_items.return_value.items = []
     return tool, apify_client
 
@@ -125,7 +126,7 @@ def test_actors_tool_without_a_limit_leaves_the_call_unchanged() -> None:
 
     tool._run_actor({})
 
-    apify_client.actor.return_value.call.assert_called_once_with(run_input={})
+    apify_client.actor.return_value.call.assert_called_once_with(run_input={}, logger=None)
 
 
 _INVALID_LIMITS = [

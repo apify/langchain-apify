@@ -10,9 +10,10 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from apify_client import ApifyClient, ApifyClientAsync
-from langchain_core.tools import BaseTool
+from langchain_core.tools import BaseTool, ToolException
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr, create_model
 
+from langchain_apify._client import ApifyToolsClient
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
 from langchain_apify._tools.base import _mark_untrusted
 from langchain_apify._utils import (
@@ -27,6 +28,7 @@ from langchain_apify._utils import (
 )
 
 if TYPE_CHECKING:
+    from apify_client._models import Run
     from langchain_core.callbacks import (
         AsyncCallbackManagerForToolRun,
         CallbackManagerForToolRun,
@@ -241,10 +243,12 @@ class ApifyActorsTool(BaseTool):
 
         Raises:
             ValueError: If the Actor was not started properly and no run details were returned
+            ToolException: If the run finished with any status other than ``SUCCEEDED``
         """
         if (details := self._apify_client.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))) is None:
             msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
             raise ValueError(msg)
+        self._check_run(details)
         run = self._apify_client.run(run_id=details.id)
 
         return run.dataset().list_items(clean=True).items
@@ -257,12 +261,22 @@ class ApifyActorsTool(BaseTool):
         if (details := await actor.call(**self._call_kwargs(run_input))) is None:
             msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
             raise ValueError(msg)
+        self._check_run(details)
         run = self._apify_client_async.run(run_id=details.id)
 
         return (await run.dataset().list_items(clean=True)).items
 
+    @staticmethod
+    def _check_run(run: Run) -> None:
+        # A ToolException, so LangChain's `handle_tool_error` can return the failure to the agent as a message.
+        try:
+            ApifyToolsClient._check_run_status(run)  # noqa: SLF001 - the run-status check every component shares
+        except RuntimeError as exc:
+            raise ToolException(str(exc)) from exc
+
     def _call_kwargs(self, run_input: dict) -> dict:
-        call_kwargs: dict = {'run_input': run_input}
+        # `logger=None` stops apify-client from streaming the Actor's log to the caller's console.
+        call_kwargs: dict = {'run_input': run_input, 'logger': None}
         if self._max_total_charge_usd is not None:
             call_kwargs['max_total_charge_usd'] = _charge_limit(self._max_total_charge_usd)
         return call_kwargs

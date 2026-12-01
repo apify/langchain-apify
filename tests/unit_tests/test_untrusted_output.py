@@ -270,6 +270,7 @@ def test_the_llm_cannot_turn_the_markers_off() -> None:
 def actors_tool_client() -> Iterator[MagicMock]:
     """A mock of the sync Apify client that `ApifyActorsTool` creates, returning `_ITEMS`."""
     apify_client = MagicMock()
+    apify_client.actor.return_value.call.return_value = SUCCEEDED_RUN
     apify_client.run.return_value.dataset.return_value.list_items.return_value.items = _ITEMS
     build = {'actorDefinition': {'input': {'type': 'object', 'properties': {}}}}
     with (

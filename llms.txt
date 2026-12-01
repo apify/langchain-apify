@@ -154,4 +154,5 @@ documents = loader.load()
 
 - A missing token or an invalid `max_total_charge_usd` raises `ValueError` when the object is created.
 - `ApifyWrapper`, `ApifySearchRetriever` and `ApifyCrawlLoader` raise `RuntimeError` when an Actor run doesn't succeed.
+- `ApifyActorsTool` raises `ToolException` when its run doesn't succeed; create it with `handle_tool_error=True` to return the error to the agent instead.
 - The 19 dedicated tools return errors to the agent as the tool result instead of raising.

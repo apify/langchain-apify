@@ -65,6 +65,16 @@ tool = ApifyActorsTool('apify/rag-web-browser', mark_output_untrusted=False)
 items = tool.invoke({'run_input': {'query': 'apify'}})
 ```
 
+## ApifyActorsTool raises when a run fails
+
+When the Actor run finishes with any status other than `SUCCEEDED`, `ApifyActorsTool` raises a `ToolException` with the run ID, its status and the platform's status message. In 0.x, it returned whatever the run had written to its dataset. To return the failure to the agent as a message instead, set LangChain's `handle_tool_error`:
+
+```python
+tool = ApifyActorsTool('apify/rag-web-browser', handle_tool_error=True)
+```
+
+`ApifyActorsTool` also no longer prints the Actor's log to your console while the run is in progress.
+
 ## The deprecated token names still work
 
 You don't need to change anything here. `apify_api_token` and the `APIFY_API_TOKEN` environment variable are still accepted and emit a `DeprecationWarning`. Use `apify_token` and `APIFY_TOKEN` in new code:
