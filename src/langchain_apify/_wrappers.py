@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 from apify_client import ApifyClient, ApifyClientAsync
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+from langchain_apify._client import ApifyToolsClient
 from langchain_apify._document_loaders import ApifyDatasetLoader
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
 from langchain_apify._utils import (
@@ -141,7 +142,7 @@ class ApifyWrapper(BaseModel):
                 Actor run's default dataset.
 
         Raises:
-            RuntimeError: If the Actor call fails.
+            RuntimeError: If the Actor call fails or the run doesn't succeed.
         """
         run_timeout = _run_timeout(timeout_secs)
         if (
@@ -157,6 +158,8 @@ class ApifyWrapper(BaseModel):
         ) is None:
             msg = f'Failed to call Actor {actor_id}.'
             raise RuntimeError(msg)
+        # Don't hand out a loader over whatever a failed run wrote to its dataset.
+        ApifyToolsClient._check_run_status(actor_call)  # noqa: SLF001 - the run-status check every component shares
 
         return ApifyDatasetLoader(
             dataset_id=actor_call.default_dataset_id,
@@ -196,7 +199,7 @@ class ApifyWrapper(BaseModel):
                 Actor run's default dataset.
 
         Raises:
-            RuntimeError: If the Actor call fails.
+            RuntimeError: If the Actor call fails or the run doesn't succeed.
         """
         run_timeout = _run_timeout(timeout_secs)
         if (
@@ -212,6 +215,8 @@ class ApifyWrapper(BaseModel):
         ) is None:
             msg = f'Failed to call Actor {actor_id}.'
             raise RuntimeError(msg)
+        # Don't hand out a loader over whatever a failed run wrote to its dataset.
+        ApifyToolsClient._check_run_status(actor_call)  # noqa: SLF001 - the run-status check every component shares
 
         return ApifyDatasetLoader(
             dataset_id=actor_call.default_dataset_id,
@@ -252,7 +257,7 @@ class ApifyWrapper(BaseModel):
                 task run's default dataset.
 
         Raises:
-            RuntimeError: If the task call fails.
+            RuntimeError: If the task call fails or the run doesn't succeed.
         """
         run_timeout = _run_timeout(timeout_secs)
         if (
@@ -266,6 +271,8 @@ class ApifyWrapper(BaseModel):
         ) is None:
             msg = f'Failed to call task {task_id}.'
             raise RuntimeError(msg)
+        # Don't hand out a loader over whatever a failed run wrote to its dataset.
+        ApifyToolsClient._check_run_status(task_call)  # noqa: SLF001 - the run-status check every component shares
 
         return ApifyDatasetLoader(
             dataset_id=task_call.default_dataset_id,
@@ -306,7 +313,7 @@ class ApifyWrapper(BaseModel):
                 task run's default dataset.
 
         Raises:
-            RuntimeError: If the task call fails.
+            RuntimeError: If the task call fails or the run doesn't succeed.
         """
         run_timeout = _run_timeout(timeout_secs)
         if (
@@ -320,6 +327,8 @@ class ApifyWrapper(BaseModel):
         ) is None:
             msg = f'Failed to call task {task_id}.'
             raise RuntimeError(msg)
+        # Don't hand out a loader over whatever a failed run wrote to its dataset.
+        ApifyToolsClient._check_run_status(task_call)  # noqa: SLF001 - the run-status check every component shares
 
         return ApifyDatasetLoader(
             dataset_id=task_call.default_dataset_id,

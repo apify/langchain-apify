@@ -65,13 +65,19 @@ tool = ApifyActorsTool('apify/rag-web-browser', mark_output_untrusted=False)
 items = tool.invoke({'run_input': {'query': 'apify'}})
 ```
 
-## ApifyActorsTool raises when a run fails
+## Failed runs raise an error
 
-When the Actor run finishes with any status other than `SUCCEEDED`, `ApifyActorsTool` raises a `ToolException` with the run ID, its status and the platform's status message. In 0.x, it returned whatever the run had written to its dataset. To return the failure to the agent as a message instead, set LangChain's `handle_tool_error`:
+When an Actor or task run finishes with any status other than `SUCCEEDED`, `ApifyActorsTool` and `ApifyWrapper` raise an error with the run ID, its status and the platform's status message. In 0.x, they returned whatever the run had written to its dataset.
 
-```python
-tool = ApifyActorsTool('apify/rag-web-browser', handle_tool_error=True)
-```
+- `ApifyActorsTool` raises a `ToolException`. To return the failure to the agent as a message instead, set LangChain's `handle_tool_error`:
+
+  ```python
+  tool = ApifyActorsTool('apify/rag-web-browser', handle_tool_error=True)
+  ```
+
+- `ApifyWrapper.call_actor`, `call_actor_task` and their async versions raise a `RuntimeError` instead of returning an `ApifyDatasetLoader`.
+
+The dedicated tools, `ApifySearchRetriever` and `ApifyCrawlLoader` already reported failed runs as errors.
 
 `ApifyActorsTool`, `ApifyWrapper.call_actor` and `ApifyWrapper.acall_actor` also no longer print the Actor's log to your console while the run is in progress.
 
