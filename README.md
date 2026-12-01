@@ -15,7 +15,7 @@
 
 Build web scraping and automation workflows in Python by connecting Apify Actors with LangChain. This package gives you programmatic access to Apify's infrastructure: run scraping tasks, handle datasets, and use the API directly through LangChain's tools.
 
-For a step-by-step guide, see the [LangChain integration](https://docs.apify.com/integrations/langchain) page in the Apify documentation.
+For a step-by-step guide, see the [LangChain integration](https://docs.apify.com/integrations/langchain) page in the Apify documentation. Upgrading from 0.x? See [UPGRADING.md](https://github.com/apify/langchain-apify/blob/main/UPGRADING.md).
 
 > **Apify MCP server:** Apify also runs an MCP ([Model Context Protocol](https://modelcontextprotocol.io)) server at [mcp.apify.com](https://mcp.apify.com), which you can use from LangChain through the [LangChain MCP Adapter](https://github.com/langchain-ai/langchain-mcp-adapters). It runs Apify Actors, accesses Apify storage, and searches Apify documentation.
 
