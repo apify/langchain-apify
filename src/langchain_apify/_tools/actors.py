@@ -61,7 +61,7 @@ class ApifyActorsTool(BaseTool):
             )
 
             # Use the tool with an agent
-            model = ChatOpenAI(model="gpt-5.4-mini")
+            model = ChatOpenAI(model="gpt-6-luna")
             agent = create_agent(model, [tool])
 
             for chunk in agent.stream(

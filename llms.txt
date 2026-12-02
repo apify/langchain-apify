@@ -37,7 +37,7 @@ from langchain.agents import create_agent
 from langchain_apify import APIFY_SEARCH_TOOLS
 from langchain_openai import ChatOpenAI
 
-model = ChatOpenAI(model="gpt-5.4-mini")
+model = ChatOpenAI(model="gpt-6-luna")
 agent = create_agent(model, [tool_cls() for tool_cls in APIFY_SEARCH_TOOLS])
 
 for chunk in agent.stream(
