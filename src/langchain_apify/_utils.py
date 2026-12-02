@@ -23,7 +23,7 @@ _BOTH_TOKENS_MSG = (
     "Both 'apify_token' and 'apify_api_token' were specified; using 'apify_token' "
     "and ignoring the deprecated 'apify_api_token'."
 )
-_USER_AGENT_ORIGIN_SUFFIX: str = '; Origin/langchain'
+_USER_AGENT_ORIGIN_SUFFIX: str = 'Origin/langchain'
 _INTEGRATION_PLATFORM_HEADER: dict[str, str] = {'x-apify-integration-platform': 'langchain'}
 
 
@@ -212,14 +212,10 @@ def _create_apify_client(client_cls: type[T], token: str) -> T:
     if not token:
         msg = 'API token is required to create an Apify client.'
         raise ValueError(msg)
-    # `x-apify-integration-platform` is what the Apify platform reads to attribute a run to this integration.
-    client = client_cls(token, headers=_INTEGRATION_PLATFORM_HEADER)
-
-    # The user-agent marker predates that header and is kept for older platform paths. It cannot go through the
-    # `headers` argument above, which would replace apify-client's own user-agent rather than extend it (and
-    # warns when it does), so the header dict is appended to in place.
-    client.http_client._headers['User-Agent'] += _USER_AGENT_ORIGIN_SUFFIX  # noqa: SLF001
-    return client
+    # `x-apify-integration-platform` is what the Apify platform reads to attribute a run to this integration. The
+    # `Origin/langchain` user-agent marker predates it and is kept for older platform paths; apify-client appends it
+    # to its own user-agent.
+    return client_cls(token, headers=_INTEGRATION_PLATFORM_HEADER, user_agent_suffix=_USER_AGENT_ORIGIN_SUFFIX)
 
 
 def _actor_id_to_tool_name(actor_id: str) -> str:

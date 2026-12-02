@@ -48,6 +48,13 @@ To run unit tests, use the following command:
 uv run poe unit-tests
 ```
 
+CI also runs the unit tests with the lowest versions `pyproject.toml` allows for the direct dependencies, so a dependency floor that stops working fails the build. To do the same locally (it rewrites `uv.lock`, so restore it afterwards):
+
+```bash
+UV_RESOLUTION=lowest-direct uv run poe unit-tests
+git checkout uv.lock && uv sync
+```
+
 To run integration tests, use the following command:
 
 ```bash

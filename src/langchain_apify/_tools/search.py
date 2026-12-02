@@ -33,14 +33,14 @@ from langchain_apify._constants import (
     _MAX_ITEMS_CAP,
     _RAG_MAX_RESULTS_CAP,
 )
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
+from langchain_apify._tools.core import _DESC_RUN_TIMEOUT_SECS
 from langchain_apify._types import (  # runtime-needed: pydantic Field annotations
     CrawlerType,
     EcommerceUrlType,
     YouTubeSearchType,
 )
 from langchain_apify._utils import _extract_content, _extract_source, _safe_title
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
-from langchain_apify.tools.core import _DESC_RUN_TIMEOUT_SECS
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool
@@ -168,9 +168,16 @@ class ApifyGoogleSearchTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
-        JSON object ``{"run": null, "items": [{"title", "url", "description"}]}``.
+        JSON object ``{"run": {...}, "items": [{"title", "url", "description"}]}``.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -226,9 +233,16 @@ class ApifyWebCrawlerTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
-        JSON object ``{"run": null, "items": [{"url", "title", "content"}]}``.
+        JSON object ``{"run": {...}, "items": [{"url", "title", "content"}]}``.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -305,9 +319,16 @@ class ApifyRAGWebBrowserTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [{"url", "title", "content"}]}``.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -370,11 +391,18 @@ class ApifyGoogleMapsTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [...]}`` where ``run`` holds
         ``run_id``, ``status``, ``dataset_id``, ``started_at``, ``finished_at``
         and ``items`` are place dicts.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -423,11 +451,18 @@ class ApifyYouTubeScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [...]}`` where ``run`` holds
         ``run_id``, ``status``, ``dataset_id``, ``started_at``, ``finished_at``
         and ``items`` are video / channel dicts.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -480,11 +515,18 @@ class ApifyEcommerceScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [...]}`` where ``run`` holds
         ``run_id``, ``status``, ``dataset_id``, ``started_at``, ``finished_at``
         and ``items`` are product / listing dicts.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python

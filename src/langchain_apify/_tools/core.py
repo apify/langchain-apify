@@ -22,7 +22,7 @@ from langchain_apify._constants import (
     _MAX_MEMORY_MBYTES_CAP,
     _MAX_TIMEOUT_SECS_CAP,
 )
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool
@@ -121,6 +121,9 @@ class ApifyRunActorTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
 
     Returns:
         JSON object ``{"run": {...}, "items": []}`` where ``run`` holds
@@ -181,9 +184,16 @@ class ApifyGetDatasetItemsTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": null, "items": [...]}``.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -232,11 +242,18 @@ class ApifyRunActorAndGetDatasetTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [...]}`` where ``run`` holds
         ``run_id``, ``status``, ``dataset_id``, ``started_at``, ``finished_at``
         and ``items`` are the dataset item dicts.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -294,9 +311,16 @@ class ApifyScrapeUrlTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [{"url": ..., "content": ...}]}``.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -307,7 +331,7 @@ class ApifyScrapeUrlTool(_ApifyGenericTool):
             from langchain_apify import ApifyScrapeUrlTool
 
             tool = ApifyScrapeUrlTool()
-            markdown = tool.invoke({"url": "https://apify.com"})
+            result = tool.invoke({"url": "https://apify.com"})
     """
 
     name: str = 'apify_scrape_url'
@@ -348,6 +372,9 @@ class ApifyRunTaskTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
 
     Returns:
         JSON object ``{"run": {...}, "items": []}`` where ``run`` holds
@@ -407,11 +434,18 @@ class ApifyRunTaskAndGetDatasetTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON object ``{"run": {...}, "items": [...]}`` where ``run`` holds
         ``run_id``, ``status``, ``dataset_id``, ``started_at``, ``finished_at``
         and ``items`` are the dataset item dicts.
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python

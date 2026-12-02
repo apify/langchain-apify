@@ -26,13 +26,13 @@ from langchain_apify._constants import (
     _MAX_ITEMS_CAP,
 )
 from langchain_apify._error_messages import _NOTICE_TWITTER_DEMO
+from langchain_apify._tools.base import _ApifyGenericTool, _ClientCall
 from langchain_apify._types import (  # runtime-needed: pydantic Field annotations
     InstagramSearchType,
     TikTokSearchType,
     TwitterSearchMode,
     TwitterSort,
 )
-from langchain_apify.tools.base import _ApifyGenericTool, _ClientCall
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool
@@ -201,11 +201,18 @@ class ApifyInstagramScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of scraped item dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -262,11 +269,18 @@ class ApifyLinkedInProfilePostsTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of post dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -315,11 +329,18 @@ class ApifyLinkedInProfileSearchTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of profile dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -368,11 +389,18 @@ class ApifyLinkedInProfileDetailTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (typically
         a single-element list with the profile dict).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -421,11 +449,18 @@ class ApifyTwitterScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of tweet dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -493,11 +528,18 @@ class ApifyTikTokScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of TikTok item dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
@@ -552,11 +594,18 @@ class ApifyFacebookPostsScraperTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
+        max_total_charge_usd: Maximum total cost in USD of each Actor run the
+            tool starts, or *None* for no limit. Set by the developer; the LLM
+            can't change it.
+        mark_output_untrusted: Wrap the output in untrusted content markers
+            (the default), so the agent treats the scraped content as data. Set
+            *False* to get the plain JSON envelope.
 
     Returns:
         JSON string with two keys: ``run`` (dict with ``run_id``, ``status``,
         ``dataset_id``, ``started_at``, ``finished_at``) and ``items`` (list
         of post dicts).
+        By default the JSON is wrapped in untrusted content markers.
 
     Example:
         .. code-block:: python
