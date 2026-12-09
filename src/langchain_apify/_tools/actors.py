@@ -7,13 +7,14 @@ construction time from a single Apify Actor's build, then runs that Actor.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from apify_client import ApifyClient, ApifyClientAsync
 from langchain_core.tools import BaseTool, ToolException
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr, create_model
 
-from langchain_apify._client import _check_run_status
+from langchain_apify._client import _TRANSPORT_EXCEPTIONS, _check_run_status
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
 from langchain_apify._tools.base import _mark_untrusted
 from langchain_apify._utils import (
@@ -47,6 +48,10 @@ class ApifyActorsTool(BaseTool):
     The tool returns the Actor's dataset items as JSON wrapped in untrusted
     content markers, or as a list with ``mark_output_untrusted=False``.
 
+    When the run fails, the tool returns the error message as its result, so
+    an agent can react to it. Set ``handle_tool_error=False`` to raise a
+    ``ToolException`` instead.
+
     Example:
         .. code-block:: python
 
@@ -70,6 +75,10 @@ class ApifyActorsTool(BaseTool):
             ):
                 chunk["messages"][-1].pretty_print()
     """
+
+    # Like the dedicated tools: a failed run comes back to the agent as the tool result instead of stopping it.
+    # Narrower than `BaseTool`'s, whose type uses `ToolExceptionHandlerOutput`, missing from older langchain-core.
+    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[invalid-mutable-override]
 
     _apify_client: ApifyClient = PrivateAttr()
     # Created on the first async run, so sync-only use never opens a second HTTP client.
@@ -242,37 +251,40 @@ class ApifyActorsTool(BaseTool):
             list[dict]: The output dataset
 
         Raises:
-            ValueError: If the Actor was not started properly and no run details were returned
-            ToolException: If the run finished with any status other than ``SUCCEEDED``
+            ToolException: If the Apify API call fails, no run details are returned, or the run finished with any
+                status other than ``SUCCEEDED``.
         """
-        if (details := self._apify_client.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))) is None:
-            msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
-            raise ValueError(msg)
-        self._check_run(details)
-        run = self._apify_client.run(run_id=details.id)
-
-        return run.dataset().list_items(clean=True).items
+        try:
+            details = self._apify_client.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))
+            run = self._apify_client.run(run_id=self._finished_run(details).id)
+            return run.dataset().list_items(clean=True).items
+        except _TRANSPORT_EXCEPTIONS as exc:
+            raise self._call_failed(exc) from exc
 
     async def _arun_actor(self, run_input: dict) -> list[dict]:
         """Async version of :meth:`_run_actor`, on ``ApifyClientAsync``."""
         if self._apify_client_async is None:
             self._apify_client_async = _create_apify_client(ApifyClientAsync, self._apify_token)
-        actor = self._apify_client_async.actor(actor_id=self._actor_id)
-        if (details := await actor.call(**self._call_kwargs(run_input))) is None:
-            msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
-            raise ValueError(msg)
-        self._check_run(details)
-        run = self._apify_client_async.run(run_id=details.id)
+        try:
+            details = await self._apify_client_async.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))
+            run = self._apify_client_async.run(run_id=self._finished_run(details).id)
+            return (await run.dataset().list_items(clean=True)).items
+        except _TRANSPORT_EXCEPTIONS as exc:
+            raise self._call_failed(exc) from exc
 
-        return (await run.dataset().list_items(clean=True)).items
-
-    @staticmethod
-    def _check_run(run: Run) -> None:
-        # A ToolException, so LangChain's `handle_tool_error` can return the failure to the agent as a message.
+    # Every failure is a ToolException, the exception LangChain's `handle_tool_error` turns into a message.
+    def _finished_run(self, run: Run | None) -> Run:
+        if run is None:
+            msg = f'Actor {self._actor_id} call returned no run details.'
+            raise ToolException(msg)
         try:
             _check_run_status(run)
         except RuntimeError as exc:
             raise ToolException(str(exc)) from exc
+        return run
+
+    def _call_failed(self, exc: Exception) -> ToolException:
+        return ToolException(f'Apify Actor call failed for {self._actor_id}: {exc}')
 
     def _call_kwargs(self, run_input: dict) -> dict:
         # `logger=None` stops apify-client from streaming the Actor's log to the caller's console.
