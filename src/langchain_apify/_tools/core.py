@@ -184,9 +184,6 @@ class ApifyGetDatasetItemsTool(_ApifyGenericTool):
     Args:
         apify_token: Apify API token. Falls back to the ``APIFY_TOKEN``
             environment variable when *None*.
-        max_total_charge_usd: Maximum total cost in USD of each Actor run the
-            tool starts, or *None* for no limit. Set by the developer; the LLM
-            can't change it.
         mark_output_untrusted: Wrap the output in untrusted content markers
             (the default), so the agent treats the scraped content as data. Set
             *False* to get the plain JSON envelope.
