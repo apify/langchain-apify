@@ -7,7 +7,7 @@ import impit
 import pytest
 from apify_client import ApifyClient
 
-from langchain_apify._client import ApifyToolsClient
+from langchain_apify._client import ApifyToolsClient, _check_run_status
 from tests.unit_tests.conftest import FAILED_RUN, SAMPLE_ITEMS, SUCCEEDED_RUN, make_run
 
 # ---------------------------------------------------------------------------
@@ -216,17 +216,17 @@ def test_scrape_url_empty_content_raises(client: ApifyToolsClient, mock_apify_cl
 
 
 def test_check_run_status_succeeded() -> None:
-    ApifyToolsClient._check_run_status(make_run(id='run-ok'))
+    _check_run_status(make_run(id='run-ok'))
 
 
 def test_check_run_status_failed() -> None:
     with pytest.raises(RuntimeError, match='run-bad'):
-        ApifyToolsClient._check_run_status(make_run(id='run-bad', status='FAILED'))
+        _check_run_status(make_run(id='run-bad', status='FAILED'))
 
 
 def test_check_run_status_failed_includes_status_message() -> None:
     with pytest.raises(RuntimeError, match='Actor exited out of memory'):
-        ApifyToolsClient._check_run_status(
+        _check_run_status(
             make_run(id='run-oom', status='FAILED', statusMessage='Actor exited out of memory'),
         )
 

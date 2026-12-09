@@ -13,7 +13,7 @@ from apify_client import ApifyClient, ApifyClientAsync
 from langchain_core.tools import BaseTool, ToolException
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr, create_model
 
-from langchain_apify._client import ApifyToolsClient
+from langchain_apify._client import _check_run_status
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
 from langchain_apify._tools.base import _mark_untrusted
 from langchain_apify._utils import (
@@ -270,7 +270,7 @@ class ApifyActorsTool(BaseTool):
     def _check_run(run: Run) -> None:
         # A ToolException, so LangChain's `handle_tool_error` can return the failure to the agent as a message.
         try:
-            ApifyToolsClient._check_run_status(run)  # noqa: SLF001 - the run-status check every component shares
+            _check_run_status(run)
         except RuntimeError as exc:
             raise ToolException(str(exc)) from exc
 
