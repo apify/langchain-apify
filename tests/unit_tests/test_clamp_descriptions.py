@@ -19,11 +19,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from langchain_apify.tools.base import _ApifyGenericTool
+from langchain_apify._tools.base import _ApifyGenericTool
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
-from langchain_apify.tools.core import (
+from langchain_apify._tools.core import (
     ApifyGetDatasetItemsInput,
     ApifyRunActorAndGetDatasetInput,
     ApifyRunActorInput,
@@ -31,7 +31,7 @@ from langchain_apify.tools.core import (
     ApifyRunTaskInput,
     ApifyScrapeUrlInput,
 )
-from langchain_apify.tools.search import (
+from langchain_apify._tools.search import (
     ApifyEcommerceScraperInput,
     ApifyGoogleMapsInput,
     ApifyGoogleSearchInput,
@@ -40,7 +40,7 @@ from langchain_apify.tools.search import (
     ApifyWebCrawlerInput,
     ApifyYouTubeScraperInput,
 )
-from langchain_apify.tools.social import (
+from langchain_apify._tools.social import (
     ApifyFacebookPostsScraperInput,
     ApifyInstagramScraperInput,
     ApifyLinkedInProfilePostsInput,

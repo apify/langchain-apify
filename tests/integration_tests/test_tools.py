@@ -6,8 +6,8 @@ from typing import TYPE_CHECKING
 import pytest
 from langchain_tests.integration_tests import ToolsIntegrationTests
 
+from langchain_apify._tools import ApifyActorsTool
 from langchain_apify._utils import _resolve_apify_token
-from langchain_apify.tools import ApifyActorsTool
 
 if TYPE_CHECKING:
     from langchain_core.tools import BaseTool

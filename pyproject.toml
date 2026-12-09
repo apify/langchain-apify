@@ -5,47 +5,66 @@ build-backend = "uv_build"
 [project]
 name = "langchain-apify"
 version = "0.3.0"
-description = "An integration package connecting Apify and LangChain"
+description = "Apify integration for LangChain: tools, a retriever and document loaders that run Apify Actors to scrape websites, search engines, social media and e-commerce sites."
 authors = [{ name = "Apify Technologies s.r.o.", email = "support@apify.com" }]
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11,<4.0"
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+keywords = [
+    "agents",
+    "ai",
+    "apify",
+    "crawler",
+    "langchain",
+    "langgraph",
+    "llm",
+    "rag",
+    "scraper",
+    "scraping",
+    "web-scraping",
+    "web-search",
 ]
 dependencies = [
-    "langchain-core>=0.3.15,<2.0.0",
-    "apify-client>=3.3.0,<4.0.0",
-    "impit>=0.14.0,<1.0.0",
+    "langchain-core>=1.0.0,<2.0.0",
+    "apify-client>=3.4.0,<4.0.0",
+    "impit>=0.15.1,<1.0.0",
 ]
 
 [dependency-groups]
 dev = [
     "langchain>=1.0.0,<2.0.0",
-    "langchain-openai>=0.3.2,<0.4.0",
-    "poethepoet<1.0.0",
+    "langchain-openai>=1.0.0,<2.0.0",
+    "poethepoet>=0.49.0,<1.0.0",
     "pytest>=7.4.3,<8.0.0",
     "pytest-asyncio>=0.23.2,<0.24.0",
-    "pytest-cov<8.0.0",
+    "pytest-cov>=7.1.0,<8.0.0",
     "pytest-socket>=0.7.0,<0.8.0",
     "pytest-watcher>=0.3.4,<0.4.0",
-    "langchain-tests>=0.3.5,<0.4.0",
+    "langchain-tests>=1.0.0,<2.0.0",
     "ruff~=0.17.0",
     "ty~=0.0.0",
     "typos<2.0.0",
 ]
 
 [project.urls]
-"Apify Homepage" = "https://apify.com"
-"Repository" = "https://github.com/apify/langchain-apify"
-"Source Code" = "https://github.com/apify/langchain-apify/tree/main/"
-"Release Notes" = "https://github.com/apify/langchain-apify/releases?expanded=true"
+"Homepage" = "https://apify.com"
+"Changelog" = "https://github.com/apify/langchain-apify/blob/main/CHANGELOG.md"
+"Documentation" = "https://docs.apify.com/integrations/langchain"
 "Issue Tracker" = "https://github.com/apify/langchain-apify/issues"
+"Repository" = "https://github.com/apify/langchain-apify"
 
 [tool.uv.build-backend]
 # The module, pyproject.toml, README and LICENSE are included in the sdist by default.
@@ -148,7 +167,7 @@ inline-quotes = "single"
 runtime-evaluated-base-classes = [
     "pydantic.BaseModel",
     "langchain_core.tools.BaseTool",
-    "langchain_apify.tools.base._ApifyGenericTool",
+    "langchain_apify._tools.base._ApifyGenericTool",
 ]
 
 [tool.ruff.lint.pylint]
