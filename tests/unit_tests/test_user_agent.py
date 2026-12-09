@@ -3,8 +3,7 @@
 `_create_apify_client` sets two: `x-apify-integration-platform`, which the Apify platform reads, and the
 `Origin/langchain` marker, which apify-client appends to its own user-agent (`user_agent_suffix`). The resulting
 headers have no public accessor, so most of these tests run against the real client instead of a mock: if a future
-apify-client moves where headers live, they fail loudly. Without them a marker is dropped silently, which is exactly
-what happened when this package moved from apify-client 2.x to 3.x.
+apify-client moves where headers live, they fail loudly. Without them a marker would be dropped silently.
 """
 
 from __future__ import annotations
