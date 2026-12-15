@@ -55,17 +55,27 @@ jobs:
       name: automation
       deployment: false
     permissions:
-      contents: write
+      contents: read
+      id-token: write # Required by get-github-app-token.
     outputs:
       changelog_commitish: ${{ steps.changelog_update.outputs.changelog-commitish }}
     steps:
+      # The commit goes to the protected main branch, which the Open Source Release Bot may bypass.
+      - name: Get Open Source Release Bot token
+        id: app-token
+        uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+        with:
+          app: apify-open-source-release-bot
+          permissions: |
+            contents: write
+
       - name: Bump version and update changelog
         id: changelog_update
         uses: apify/actions/python-bump-and-update-changelog@v1.9.0
         with:
           version-number: ${{ needs.release_prepare.outputs.version_number }}
           changelog-artifact-name: ${{ needs.release_prepare.outputs.changelog_artifact_name }}
-          apify-service-account-github-token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          apify-service-account-github-token: ${{ steps.app-token.outputs.token }}
 
   # Publishing runs as a separate workflow run of `release.yml` (see the comment there).
   pypi_publish:
