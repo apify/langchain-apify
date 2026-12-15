@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 <!-- git-cliff-unreleased-start -->
 
+## 0.3.1 - **not yet released**
+
+### 🚀 Features
+
+- [**breaking**] Release langchain-apify 1.0 with private modules, langchain-core 1.x and errors on failed runs ([7671f50](https://github.com/apify/langchain-apify/commit/7671f509771d5fce6a526473e917117f3429f404)) by [@daveomri](https://github.com/daveomri)
+
 <!-- git-cliff-unreleased-end -->
 
 ## [0.3.0](https://github.com/apify/langchain-apify/releases/tag/v0.3.0) (2026-11-26)
