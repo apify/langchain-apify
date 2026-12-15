@@ -112,6 +112,20 @@ def _scraped_content(url: str, items: list[dict]) -> tuple[str, str]:
     return content, 'markdown' if markdown else 'text'
 
 
+def _check_run_status(run: Run) -> None:
+    """Raise if the run did not succeed.
+
+    Raises:
+        RuntimeError: With the run ID, its status and the platform's status message.
+    """
+    status = run.status
+    if status != _RUN_STATUS_SUCCEEDED:
+        msg = _ERROR_ACTOR_RUN_FAILED.format(run_id=run.id, status=status)
+        if status_message := run.status_message:
+            msg = f'{msg} {status_message}'
+        raise RuntimeError(msg)
+
+
 @dataclass(frozen=True)
 class _ActorCall:
     """One Actor run built by a ``*_call`` method, for :meth:`ApifyToolsClient.run_call` or ``arun_call``."""
@@ -190,12 +204,12 @@ class ApifyToolsClient:
             call_kwargs['max_total_charge_usd'] = _charge_limit(self._max_total_charge_usd)
         return call_kwargs
 
-    @classmethod
-    def _finished_run(cls, run: Run | None, caller: str) -> Run:
+    @staticmethod
+    def _finished_run(run: Run | None, caller: str) -> Run:
         if run is None:
             msg = f'{caller} call returned no run details.'
             raise RuntimeError(msg)
-        cls._check_run_status(run)
+        _check_run_status(run)
         return run
 
     def run_actor(
@@ -1390,13 +1404,3 @@ class ApifyToolsClient:
                 timeout_secs=timeout_secs,
             )
         )
-
-    @staticmethod
-    def _check_run_status(run: Run) -> None:
-        """Raise if the run did not succeed."""
-        status = run.status
-        if status != _RUN_STATUS_SUCCEEDED:
-            msg = _ERROR_ACTOR_RUN_FAILED.format(run_id=run.id, status=status)
-            if status_message := run.status_message:
-                msg = f'{msg} {status_message}'
-            raise RuntimeError(msg)

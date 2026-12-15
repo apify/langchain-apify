@@ -38,7 +38,7 @@ class ApifyDatasetLoader(BaseLoader, BaseModel):
     constructor. ``APIFY_API_TOKEN`` is still accepted for backwards
     compatibility.
 
-    For details, see https://docs.apify.com/platform/integrations/langchain
+    For details, see https://docs.apify.com/integrations/langchain
 
     Example:
         .. code-block:: python

@@ -9,7 +9,7 @@ from pydantic import SecretStr
 
 from langchain_apify._client import ApifyToolsClient
 from langchain_apify._constants import _RAG_MAX_RESULTS_CAP
-from langchain_apify.retrievers import ApifySearchRetriever
+from langchain_apify._retrievers import ApifySearchRetriever
 
 RAG_ITEMS: list[dict] = [
     {

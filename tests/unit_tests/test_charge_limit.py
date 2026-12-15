@@ -74,7 +74,7 @@ def test_client_without_a_limit_leaves_the_call_unchanged() -> None:
 
 def test_generic_tool_hands_the_limit_to_its_client() -> None:
     """A generic tool creates its client with the developer's limit."""
-    with patch('langchain_apify.tools.base.ApifyToolsClient') as client_cls:
+    with patch('langchain_apify._tools.base.ApifyToolsClient') as client_cls:
         ApifyRunActorTool(apify_token='dummy-token', max_total_charge_usd=0.5)
 
     assert client_cls.call_args.kwargs['max_total_charge_usd'] == 0.5
@@ -82,7 +82,7 @@ def test_generic_tool_hands_the_limit_to_its_client() -> None:
 
 def test_generic_tool_does_not_let_the_llm_set_the_limit() -> None:
     """The limit is a tool field, not a tool argument, so the LLM cannot raise it."""
-    with patch('langchain_apify.tools.base.ApifyToolsClient'):
+    with patch('langchain_apify._tools.base.ApifyToolsClient'):
         tool = ApifyRunActorTool(apify_token='dummy-token', max_total_charge_usd=0.5)
 
     assert 'max_total_charge_usd' not in tool.args
@@ -90,7 +90,7 @@ def test_generic_tool_does_not_let_the_llm_set_the_limit() -> None:
 
 def test_retriever_hands_the_limit_to_its_client() -> None:
     """The retriever creates its client with the developer's limit."""
-    with patch('langchain_apify.retrievers.ApifyToolsClient') as client_cls:
+    with patch('langchain_apify._retrievers.ApifyToolsClient') as client_cls:
         ApifySearchRetriever(apify_token='dummy-token', max_total_charge_usd=0.5)
 
     assert client_cls.call_args.kwargs['max_total_charge_usd'] == 0.5
@@ -100,12 +100,13 @@ def _actors_tool(max_total_charge_usd: float | None = None) -> tuple[ApifyActors
     apify_client = MagicMock()
     build = {'actorDefinition': {'input': {'type': 'object', 'properties': {}}}}
     with (
-        patch('langchain_apify.tools.actors._create_apify_client', return_value=apify_client),
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value=build),
+        patch('langchain_apify._tools.actors._create_apify_client', return_value=apify_client),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value=build),
     ):
         tool = ApifyActorsTool(
             'apify/hello-world', apify_token='dummy-token', max_total_charge_usd=max_total_charge_usd
         )
+    apify_client.actor.return_value.call.return_value = SUCCEEDED_RUN
     apify_client.run.return_value.dataset.return_value.list_items.return_value.items = []
     return tool, apify_client
 
@@ -125,7 +126,7 @@ def test_actors_tool_without_a_limit_leaves_the_call_unchanged() -> None:
 
     tool._run_actor({})
 
-    apify_client.actor.return_value.call.assert_called_once_with(run_input={})
+    apify_client.actor.return_value.call.assert_called_once_with(run_input={}, logger=None)
 
 
 _INVALID_LIMITS = [
@@ -142,8 +143,8 @@ def test_invalid_limits_are_rejected_up_front(value: float) -> None:
     build = {'actorDefinition': {'input': {'type': 'object', 'properties': {}}}}
     with (
         patch('langchain_apify._client._create_apify_client'),
-        patch('langchain_apify.tools.actors._create_apify_client'),
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value=build),
+        patch('langchain_apify._tools.actors._create_apify_client'),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value=build),
     ):
         with pytest.raises(ValueError, match='max_total_charge_usd'):
             _charge_limit(value)
@@ -215,7 +216,7 @@ def test_the_limit_cannot_be_changed_by_assignment() -> None:
 
 def test_crawl_loader_hands_the_limit_to_its_client() -> None:
     """`ApifyCrawlLoader` creates its client with the developer's limit."""
-    with patch('langchain_apify.document_loaders.ApifyToolsClient') as client_cls:
+    with patch('langchain_apify._document_loaders.ApifyToolsClient') as client_cls:
         ApifyCrawlLoader('https://example.com', apify_token='dummy-token', max_total_charge_usd=0.5)
 
     assert client_cls.call_args.kwargs['max_total_charge_usd'] == 0.5

@@ -1,11 +1,10 @@
-from __future__ import annotations
+"""LangChain integration for the Apify platform. The public API is what this module exports in ``__all__``."""
 
 from importlib import metadata
-from typing import TYPE_CHECKING
 
-from langchain_apify.document_loaders import ApifyCrawlLoader, ApifyDatasetLoader
-from langchain_apify.retrievers import ApifySearchRetriever
-from langchain_apify.tools import (
+from langchain_apify._document_loaders import ApifyCrawlLoader, ApifyDatasetLoader
+from langchain_apify._retrievers import ApifySearchRetriever
+from langchain_apify._tools import (
     APIFY_CORE_TOOLS,
     APIFY_SEARCH_TOOLS,
     APIFY_SOCIAL_TOOLS,
@@ -30,10 +29,7 @@ from langchain_apify.tools import (
     ApifyWebCrawlerTool,
     ApifyYouTubeScraperTool,
 )
-from langchain_apify.wrappers import ApifyWrapper
-
-if TYPE_CHECKING:
-    from langchain_core.tools import BaseTool
+from langchain_apify._wrappers import ApifyWrapper
 
 try:
     __version__ = metadata.version(__package__) if __package__ is not None else ''

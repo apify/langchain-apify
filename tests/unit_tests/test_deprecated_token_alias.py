@@ -27,8 +27,8 @@ from pydantic import BaseModel
 
 from langchain_apify import ApifyDatasetLoader, ApifyWrapper
 from langchain_apify._client import ApifyToolsClient
+from langchain_apify._tools import ApifyActorsTool, ApifyRunActorTool
 from langchain_apify._utils import _resolve_apify_token
-from langchain_apify.tools import ApifyActorsTool, ApifyRunActorTool
 from tests.unit_tests.conftest import make_items_page
 
 if TYPE_CHECKING:
@@ -188,7 +188,7 @@ class TestApifyActorsToolTokenAlias:
     def _patches() -> tuple:
         """Return patch context managers that stub the network calls ApifyActorsTool makes at init."""
         return (
-            patch('langchain_apify.tools.actors._get_actor_latest_build', return_value={}),
+            patch('langchain_apify._tools.actors._get_actor_latest_build', return_value={}),
             patch.object(ApifyActorsTool, '_create_description', return_value='stub'),
             patch.object(ApifyActorsTool, '_build_tool_args_schema_model', return_value=_DummySchema),
         )
@@ -219,7 +219,7 @@ class TestApifyActorsToolTokenAlias:
         with ExitStack() as stack:
             for p in self._patches():
                 stack.enter_context(p)
-            with patch('langchain_apify.tools.actors._create_apify_client') as mock_create:
+            with patch('langchain_apify._tools.actors._create_apify_client') as mock_create:
                 mock_create.return_value = MagicMock()
                 with warnings.catch_warnings(record=True) as w:
                     warnings.simplefilter('always')

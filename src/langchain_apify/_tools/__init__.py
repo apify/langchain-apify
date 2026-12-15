@@ -1,13 +1,13 @@
-"""Apify tools package.
+"""Apify tools (private package).
 
-Re-exports every public tool class, input schema, helper, and convenience
-tool-class list so they remain importable from ``langchain_apify.tools``.
+Collects the tool classes, input schemas, helpers and tool-class lists from the
+modules below. The public ones are re-exported from the package root.
 """
 
 from __future__ import annotations
 
-from langchain_apify.tools.actors import ApifyActorsTool
-from langchain_apify.tools.core import (
+from langchain_apify._tools.actors import ApifyActorsTool
+from langchain_apify._tools.core import (
     APIFY_CORE_TOOLS,
     ApifyGetDatasetItemsInput,
     ApifyGetDatasetItemsTool,
@@ -22,7 +22,7 @@ from langchain_apify.tools.core import (
     ApifyScrapeUrlInput,
     ApifyScrapeUrlTool,
 )
-from langchain_apify.tools.search import (
+from langchain_apify._tools.search import (
     APIFY_SEARCH_TOOLS,
     ApifyEcommerceScraperInput,
     ApifyEcommerceScraperTool,
@@ -37,7 +37,7 @@ from langchain_apify.tools.search import (
     ApifyYouTubeScraperInput,
     ApifyYouTubeScraperTool,
 )
-from langchain_apify.tools.social import (
+from langchain_apify._tools.social import (
     APIFY_SOCIAL_TOOLS,
     ApifyFacebookPostsScraperInput,
     ApifyFacebookPostsScraperTool,

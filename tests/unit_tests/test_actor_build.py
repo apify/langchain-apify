@@ -13,8 +13,8 @@ import pytest
 from apify_client._models import Build
 from apify_client.errors import NotFoundError
 
+from langchain_apify._tools import ApifyActorsTool
 from langchain_apify._utils import _get_actor_latest_build
-from langchain_apify.tools import ApifyActorsTool
 
 _ACTOR_ID = 'apify/hello-world'
 

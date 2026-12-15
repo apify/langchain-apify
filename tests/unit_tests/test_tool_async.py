@@ -129,10 +129,10 @@ def actors_tool_clients() -> Iterator[tuple[MagicMock, MagicMock]]:
     build = {'actorDefinition': {'input': {'type': 'object', 'properties': {}}}}
     with (
         patch(
-            'langchain_apify.tools.actors._create_apify_client',
+            'langchain_apify._tools.actors._create_apify_client',
             side_effect=lambda cls, _token: async_client if cls is ApifyClientAsync else sync_client,
         ),
-        patch('langchain_apify.tools.actors._get_actor_latest_build', return_value=build),
+        patch('langchain_apify._tools.actors._get_actor_latest_build', return_value=build),
     ):
         yield sync_client, async_client
 

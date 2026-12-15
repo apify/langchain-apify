@@ -47,6 +47,36 @@ jobs:
       python_versions: '["3.11", "3.12", "3.13", "3.14", "3.15"]'
       operating_systems: '["ubuntu-latest"]'
 
+  # The other jobs install the newest versions `uv.lock` pins. This one installs the lowest versions `pyproject.toml`
+  # allows for the direct dependencies, so a floor that no longer works fails here instead of in a user's install.
+  unit_tests_lowest_dependencies:
+    name: Unit tests, lowest dependencies (${{ matrix.python-version }})
+
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    runs-on: ubuntu-latest
+
+    env:
+      # Applies to every uv command in the job, including the ones the Poe tasks run.
+      UV_RESOLUTION: lowest-direct
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv package manager
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the lowest allowed dependency versions
+        run: uv run poe install-dev
+
+      - name: Run unit tests
+        run: uv run poe unit-tests
+
   # Integration tests are inlined (not calling the reusable workflow) to avoid GitHub's compile-time secret
   # validation for nested reusable workflows, which fails on fork PRs where repo secrets are not available.
   integration_tests:

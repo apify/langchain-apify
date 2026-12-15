@@ -15,7 +15,7 @@ from langchain_apify import (
     ApifyRunTaskTool,
     ApifyScrapeUrlTool,
 )
-from langchain_apify.tools import (
+from langchain_apify._tools import (
     ApifyEcommerceScraperTool,
     ApifyGoogleMapsTool,
     ApifyGoogleSearchTool,

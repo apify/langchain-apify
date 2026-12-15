@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from langchain_core.documents import Document
 
-from langchain_apify import ApifyWrapper
+from langchain_apify import ApifyDatasetLoader, ApifyWrapper
 from langchain_apify._utils import _run_timeout
-from tests.unit_tests.conftest import SUCCEEDED_RUN
+from tests.unit_tests.conftest import SUCCEEDED_RUN, make_run
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -40,7 +40,7 @@ def wrapper() -> Iterator[tuple[ApifyWrapper, MagicMock, MagicMock]]:
     async_client.task.return_value.call = AsyncMock(return_value=SUCCEEDED_RUN)
 
     # The validator creates the sync client first, then the async one.
-    with patch('langchain_apify.wrappers._create_apify_client', side_effect=[sync_client, async_client]):
+    with patch('langchain_apify._wrappers._create_apify_client', side_effect=[sync_client, async_client]):
         yield ApifyWrapper(apify_token='test-token'), sync_client, async_client
 
 
@@ -209,3 +209,60 @@ def test_call_actor_rejects_an_invalid_charge_limit(
             max_total_charge_usd=value,
         )
     sync_client.actor.return_value.call.assert_not_called()
+
+
+def test_call_actor_does_not_stream_the_actor_log(wrapper: tuple[ApifyWrapper, MagicMock, MagicMock]) -> None:
+    """apify-client streams the run's log to a logger unless `logger=None` is passed."""
+    apify_wrapper, sync_client, _ = wrapper
+    apify_wrapper.call_actor(actor_id='apify/hello-world', run_input={}, dataset_mapping_function=_noop_mapping)
+    assert sync_client.actor.return_value.call.call_args.kwargs['logger'] is None
+
+
+async def test_acall_actor_does_not_stream_the_actor_log(wrapper: tuple[ApifyWrapper, MagicMock, MagicMock]) -> None:
+    """apify-client streams the run's log to a logger unless `logger=None` is passed."""
+    apify_wrapper, _, async_client = wrapper
+    await apify_wrapper.acall_actor(actor_id='apify/hello-world', run_input={}, dataset_mapping_function=_noop_mapping)
+    assert async_client.actor.return_value.call.call_args.kwargs['logger'] is None
+
+
+_METHODS = [
+    pytest.param('call_actor', 'actor', {'actor_id': 'apify/hello-world', 'run_input': {}}, id='call_actor'),
+    pytest.param('acall_actor', 'actor', {'actor_id': 'apify/hello-world', 'run_input': {}}, id='acall_actor'),
+    pytest.param('call_actor_task', 'task', {'task_id': 'user/my-task', 'task_input': {}}, id='call_actor_task'),
+    pytest.param('acall_actor_task', 'task', {'task_id': 'user/my-task', 'task_input': {}}, id='acall_actor_task'),
+]
+
+
+async def _call(apify_wrapper: ApifyWrapper, method: str, kwargs: dict) -> ApifyDatasetLoader:
+    result = getattr(apify_wrapper, method)(dataset_mapping_function=_noop_mapping, **kwargs)
+    return await result if method.startswith('a') else result
+
+
+@pytest.mark.parametrize(('method', 'resource', 'kwargs'), _METHODS)
+@pytest.mark.parametrize('status', ['FAILED', 'ABORTED', 'TIMED-OUT'])
+async def test_a_run_that_did_not_succeed_raises(
+    wrapper: tuple[ApifyWrapper, MagicMock, MagicMock], method: str, resource: str, kwargs: dict, status: str
+) -> None:
+    """A run that didn't succeed raises instead of returning a loader over whatever it wrote to its dataset."""
+    apify_wrapper, sync_client, async_client = wrapper
+    client = async_client if method.startswith('a') else sync_client
+    getattr(client, resource).return_value.call.return_value = make_run(
+        id='run-bad', status=status, statusMessage='Out of memory'
+    )
+
+    with pytest.raises(RuntimeError, match=f'run-bad ended with status {status}. Out of memory'):
+        await _call(apify_wrapper, method, kwargs)
+
+
+@pytest.mark.parametrize(('method', 'resource', 'kwargs'), _METHODS)
+async def test_a_succeeded_run_returns_a_loader_over_its_dataset(
+    wrapper: tuple[ApifyWrapper, MagicMock, MagicMock], method: str, resource: str, kwargs: dict
+) -> None:
+    apify_wrapper, sync_client, async_client = wrapper
+    client = async_client if method.startswith('a') else sync_client
+
+    loader = await _call(apify_wrapper, method, kwargs)
+
+    getattr(client, resource).return_value.call.assert_called_once()
+    assert isinstance(loader, ApifyDatasetLoader)
+    assert loader.dataset_id == SUCCEEDED_RUN.default_dataset_id

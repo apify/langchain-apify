@@ -7,13 +7,16 @@ construction time from a single Apify Actor's build, then runs that Actor.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from apify_client import ApifyClient, ApifyClientAsync
-from langchain_core.tools import BaseTool
+from langchain_core.tools import BaseTool, ToolException
 from pydantic import BaseModel, Field, PrivateAttr, SecretStr, create_model
 
+from langchain_apify._client import _TRANSPORT_EXCEPTIONS, _check_run_status
 from langchain_apify._error_messages import _ERROR_APIFY_TOKEN_ENV_VAR_NOT_SET
+from langchain_apify._tools.base import _mark_untrusted
 from langchain_apify._utils import (
     _MAX_DESCRIPTION_LEN,
     _actor_id_to_tool_name,
@@ -24,9 +27,9 @@ from langchain_apify._utils import (
     _resolve_apify_token,
     _resolve_deprecated_token,
 )
-from langchain_apify.tools.base import _mark_untrusted
 
 if TYPE_CHECKING:
+    from apify_client._models import Run
     from langchain_core.callbacks import (
         AsyncCallbackManagerForToolRun,
         CallbackManagerForToolRun,
@@ -40,13 +43,21 @@ class ApifyActorsTool(BaseTool):
     with your API key, or pass ``apify_token`` as a named parameter to the
     constructor.
 
-    For details, see https://docs.apify.com/platform/integrations/langchain
+    For details, see https://docs.apify.com/integrations/langchain
+
+    The tool returns the Actor's dataset items as JSON wrapped in untrusted
+    content markers, or as a list with ``mark_output_untrusted=False``.
+
+    When the run fails, the tool returns the error message as its result, so
+    an agent can react to it. Set ``handle_tool_error=False`` to raise a
+    ``ToolException`` instead.
 
     Example:
         .. code-block:: python
 
             from langchain.agents import create_agent
             from langchain_apify import ApifyActorsTool
+            from langchain_openai import ChatOpenAI
 
             tool = ApifyActorsTool(actor_id="apify/rag-web-browser")
             # Use the tool directly to call the Apify Actor
@@ -55,8 +66,8 @@ class ApifyActorsTool(BaseTool):
             )
 
             # Use the tool with an agent
-            tools = [tool]
-            agent = create_agent(model, tools)
+            model = ChatOpenAI(model="gpt-6-luna")
+            agent = create_agent(model, [tool])
 
             for chunk in agent.stream(
                 {"messages": [("human", "search for what is Apify?")]},
@@ -64,6 +75,10 @@ class ApifyActorsTool(BaseTool):
             ):
                 chunk["messages"][-1].pretty_print()
     """
+
+    # Like the dedicated tools: a failed run comes back to the agent as the tool result instead of stopping it.
+    # Narrower than `BaseTool`'s, whose type uses `ToolExceptionHandlerOutput`, missing from older langchain-core.
+    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[invalid-mutable-override]
 
     _apify_client: ApifyClient = PrivateAttr()
     # Created on the first async run, so sync-only use never opens a second HTTP client.
@@ -236,29 +251,44 @@ class ApifyActorsTool(BaseTool):
             list[dict]: The output dataset
 
         Raises:
-            ValueError: If the Actor was not started properly and no run details were returned
+            ToolException: If the Apify API call fails, no run details are returned, or the run finished with any
+                status other than ``SUCCEEDED``.
         """
-        if (details := self._apify_client.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))) is None:
-            msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
-            raise ValueError(msg)
-        run = self._apify_client.run(run_id=details.id)
-
-        return run.dataset().list_items(clean=True).items
+        try:
+            details = self._apify_client.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))
+            run = self._apify_client.run(run_id=self._finished_run(details).id)
+            return run.dataset().list_items(clean=True).items
+        except _TRANSPORT_EXCEPTIONS as exc:
+            raise self._call_failed(exc) from exc
 
     async def _arun_actor(self, run_input: dict) -> list[dict]:
         """Async version of :meth:`_run_actor`, on ``ApifyClientAsync``."""
         if self._apify_client_async is None:
             self._apify_client_async = _create_apify_client(ApifyClientAsync, self._apify_token)
-        actor = self._apify_client_async.actor(actor_id=self._actor_id)
-        if (details := await actor.call(**self._call_kwargs(run_input))) is None:
-            msg = f'Actor: {self._actor_id} was not started properly and details about the run were not returned'
-            raise ValueError(msg)
-        run = self._apify_client_async.run(run_id=details.id)
+        try:
+            details = await self._apify_client_async.actor(actor_id=self._actor_id).call(**self._call_kwargs(run_input))
+            run = self._apify_client_async.run(run_id=self._finished_run(details).id)
+            return (await run.dataset().list_items(clean=True)).items
+        except _TRANSPORT_EXCEPTIONS as exc:
+            raise self._call_failed(exc) from exc
 
-        return (await run.dataset().list_items(clean=True)).items
+    # Every failure is a ToolException, the exception LangChain's `handle_tool_error` turns into a message.
+    def _finished_run(self, run: Run | None) -> Run:
+        if run is None:
+            msg = f'Actor {self._actor_id} call returned no run details.'
+            raise ToolException(msg)
+        try:
+            _check_run_status(run)
+        except RuntimeError as exc:
+            raise ToolException(str(exc)) from exc
+        return run
+
+    def _call_failed(self, exc: Exception) -> ToolException:
+        return ToolException(f'Apify Actor call failed for {self._actor_id}: {exc}')
 
     def _call_kwargs(self, run_input: dict) -> dict:
-        call_kwargs: dict = {'run_input': run_input}
+        # `logger=None` stops apify-client from streaming the Actor's log to the caller's console.
+        call_kwargs: dict = {'run_input': run_input, 'logger': None}
         if self._max_total_charge_usd is not None:
             call_kwargs['max_total_charge_usd'] = _charge_limit(self._max_total_charge_usd)
         return call_kwargs
