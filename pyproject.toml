@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "langchain-apify"
-version = "0.3.1"
+version = "1.0.0"
 description = "Apify integration for LangChain: tools, a retriever and document loaders that run Apify Actors to scrape websites, search engines, social media and e-commerce sites."
 authors = [{ name = "Apify Technologies s.r.o.", email = "support@apify.com" }]
 readme = "README.md"
