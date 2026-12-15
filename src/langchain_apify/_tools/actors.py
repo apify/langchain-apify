@@ -78,7 +78,7 @@ class ApifyActorsTool(BaseTool):
 
     # Like the dedicated tools: a failed run comes back to the agent as the tool result instead of stopping it.
     # Narrower than `BaseTool`'s, whose type uses `ToolExceptionHandlerOutput`, missing from older langchain-core.
-    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[invalid-mutable-override]
+    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[incompatible-mutable-override]
 
     _apify_client: ApifyClient = PrivateAttr()
     # Created on the first async run, so sync-only use never opens a second HTTP client.
