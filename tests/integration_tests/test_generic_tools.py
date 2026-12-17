@@ -8,10 +8,7 @@ Actor that adds two numbers) to keep execution fast and cheap.
 
 from __future__ import annotations
 
-import json
 import os
-import re
-from typing import Any
 
 import pytest
 from apify_client import ApifyClient
@@ -25,6 +22,7 @@ from langchain_apify import (
     ApifyScrapeUrlTool,
 )
 from langchain_apify._utils import _resolve_apify_token
+from tests.integration_tests.conftest import payload as _payload
 
 _ACTOR_ID = 'apify/python-example'
 _RUN_INPUT = {'first_number': 2, 'second_number': 3}
@@ -33,21 +31,6 @@ pytestmark = pytest.mark.skipif(
     not _resolve_apify_token(),
     reason='APIFY_TOKEN not set',
 )
-
-_WRAPPER = re.compile(
-    r'\A<<<EXTERNAL_UNTRUSTED_CONTENT id=(?P<id>[0-9a-f]{16})>>>\n.*?\n.*?\n(?P<content>.*)\n'
-    r'<<<END_EXTERNAL_UNTRUSTED_CONTENT id=(?P=id)>>>\Z',
-    re.DOTALL,
-)
-
-
-def _payload(result: str) -> Any:
-    """Return the tool's JSON envelope, first checking and removing the untrusted content markers, if any."""
-    if result.startswith('<<<EXTERNAL_UNTRUSTED_CONTENT'):
-        match = _WRAPPER.match(result)
-        assert match, result[:300]
-        result = match['content']
-    return json.loads(result)
 
 
 def test_run_actor_tool_smoke() -> None:
