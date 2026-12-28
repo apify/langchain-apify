@@ -144,5 +144,8 @@ def test_tool_smoke(
     assert parsed['items'], 'the run returned no items'
     # Some Actors report a failed scrape as an item with an error key, not as a failed run.
     assert 'error' not in parsed['items'][0], parsed['items'][0]
+    # The crawler and RAG tools reduce items to url, title and content, so a page they failed to read has no content.
+    if 'content' in parsed['items'][0]:
+        assert parsed['items'][0]['content'], parsed['items'][0]
     # A notice flags placeholder data, such as the Twitter Actor's demo items on the free plan.
     assert 'notice' not in parsed, parsed.get('notice')
