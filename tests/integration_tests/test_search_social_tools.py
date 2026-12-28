@@ -131,7 +131,8 @@ def test_tool_smoke(
     max_total_charge_usd: float | None,
     tool_input: dict[str, Any],
 ) -> None:
-    tool = tool_class(max_total_charge_usd=max_total_charge_usd)
+    # Raise on a failed run, so the test reports the platform's error instead of failing to parse it as JSON.
+    tool = tool_class(max_total_charge_usd=max_total_charge_usd, handle_tool_error=False)
 
     parsed = payload(tool.invoke(tool_input))
 
