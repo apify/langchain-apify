@@ -22,7 +22,7 @@ from langchain_apify import (
     ApifyScrapeUrlTool,
 )
 from langchain_apify._utils import _resolve_apify_token
-from tests.integration_tests.conftest import payload as _payload
+from tests.integration_tests.conftest import payload
 
 _ACTOR_ID = 'apify/python-example'
 _RUN_INPUT = {'first_number': 2, 'second_number': 3}
@@ -37,7 +37,7 @@ def test_run_actor_tool_smoke() -> None:
     tool = ApifyRunActorTool()
     result = tool.invoke({'actor_id': _ACTOR_ID, 'run_input': _RUN_INPUT})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert parsed['run']['run_id']
     assert parsed['run']['dataset_id']
@@ -45,13 +45,13 @@ def test_run_actor_tool_smoke() -> None:
 
 def test_get_dataset_items_tool_smoke() -> None:
     run_tool = ApifyRunActorTool()
-    run_result = _payload(run_tool.invoke({'actor_id': _ACTOR_ID, 'run_input': _RUN_INPUT}))
+    run_result = payload(run_tool.invoke({'actor_id': _ACTOR_ID, 'run_input': _RUN_INPUT}))
     dataset_id = run_result['run']['dataset_id']
 
     items_tool = ApifyGetDatasetItemsTool()
     result = items_tool.invoke({'dataset_id': dataset_id, 'limit': 10})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert 'items' in parsed
     assert isinstance(parsed['items'], list)
 
@@ -60,7 +60,7 @@ def test_run_actor_and_get_items_tool_smoke() -> None:
     tool = ApifyRunActorAndGetDatasetTool()
     result = tool.invoke({'actor_id': _ACTOR_ID, 'run_input': _RUN_INPUT})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert isinstance(parsed['items'], list)
 
@@ -70,7 +70,7 @@ async def test_run_actor_and_get_items_tool_ainvoke_with_a_charge_limit() -> Non
     tool = ApifyRunActorAndGetDatasetTool(max_total_charge_usd=0.05)
     result = await tool.ainvoke({'actor_id': _ACTOR_ID, 'run_input': _RUN_INPUT})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert parsed['items'][0]['sum'] == 5
     run = ApifyClient(token=_resolve_apify_token()).run(parsed['run']['run_id']).get()
@@ -83,7 +83,7 @@ def test_scrape_url_tool_smoke() -> None:
     tool = ApifyScrapeUrlTool()
     result = tool.invoke({'url': 'https://crawlee.dev'})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert parsed['items'][0]['content']
 
@@ -96,7 +96,7 @@ def test_run_task_tool_smoke() -> None:
     tool = ApifyRunTaskTool()
     result = tool.invoke({'task_id': _TASK_ID})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert parsed['run']['run_id']
     assert parsed['run']['dataset_id']
@@ -107,6 +107,6 @@ def test_run_task_and_get_items_tool_smoke() -> None:
     tool = ApifyRunTaskAndGetDatasetTool()
     result = tool.invoke({'task_id': _TASK_ID})
 
-    parsed = _payload(result)
+    parsed = payload(result)
     assert parsed['run']['status'] == 'SUCCEEDED'
     assert isinstance(parsed['items'], list)
