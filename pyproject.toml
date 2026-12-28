@@ -194,7 +194,7 @@ omit = ["tests/*"]
 addopts = "--strict-markers --strict-config --durations=5"
 markers = [
     "compile: mark placeholder test used to compile integration tests without running them",
-    "live_scrapers: mark smoke tests that scrape live sites, run on a weekly schedule instead of on every push",
+    "live_scrapers: mark smoke tests that scrape live sites, run weekly by a scheduled workflow",
 ]
 asyncio_mode = "auto"
 
