@@ -61,6 +61,12 @@ To run integration tests, use the following command:
 APIFY_TOKEN="YOUR_TOKEN" uv run poe integration-tests
 ```
 
+This skips the smoke tests for the search and social tools, which scrape live sites. They run in the `Live scraper tests` workflow every Monday, on pull requests that change those tools, and on manual dispatch. One run costs about $0.18 in Actor charges. To run them locally:
+
+```bash
+APIFY_TOKEN="YOUR_TOKEN" uv run poe live-scraper-tests
+```
+
 To run a single test file, call pytest directly:
 
 ```bash

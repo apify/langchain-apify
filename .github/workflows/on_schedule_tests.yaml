@@ -1,0 +1,58 @@
+name: Live scraper tests
+
+on:
+  # Runs every Monday at 06:00 UTC.
+  schedule:
+    - cron: 0 6 * * 1
+
+  # Runs when manually triggered from the GitHub UI.
+  workflow_dispatch:
+
+  # Runs on pull requests that change how the search and social tools build Actor input or
+  # read its output, so a broken mapping fails before it is merged.
+  pull_request:
+    paths:
+      - src/langchain_apify/_client.py
+      - src/langchain_apify/_tools/base.py
+      - src/langchain_apify/_tools/search.py
+      - src/langchain_apify/_tools/social.py
+      - tests/integration_tests/conftest.py
+      - tests/integration_tests/test_search_social_tools.py
+      - .github/workflows/on_schedule_tests.yaml
+
+concurrency:
+  group: live-scraper-tests
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  live_scraper_tests:
+    name: Live scraper tests
+    # Pull requests from forks don't get the Apify token.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.owner.login == 'apify'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv package manager
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          python-version: "3.14"
+
+      - name: Install Python dependencies
+        run: uv run poe install-dev
+
+      - name: Run live scraper tests
+        # Without a token every test is skipped and the run would pass, so fail it instead.
+        run: |
+          if [[ -z "${APIFY_TOKEN}" ]]; then
+            echo "::error::APIFY_TOKEN is empty. Check the APIFY_TEST_USER_PYTHON_SDK_API_TOKEN secret."
+            exit 1
+          fi
+          uv run poe live-scraper-tests
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TEST_USER_PYTHON_SDK_API_TOKEN }}

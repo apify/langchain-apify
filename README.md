@@ -115,7 +115,7 @@ os.environ['APIFY_TOKEN'] = 'YOUR_APIFY_TOKEN'
 result = ApifyInstagramScraperTool().invoke(
     {
         'search_type': 'user',
-        'search_query': 'apify',
+        'search_query': 'instagram',
         'max_results': 3,
     }
 )

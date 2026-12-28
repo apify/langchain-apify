@@ -122,7 +122,7 @@ class _ApifyGenericTool(BaseTool):
     """
 
     # Narrower than `BaseTool`'s, whose type uses `ToolExceptionHandlerOutput`, missing from older langchain-core.
-    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[invalid-mutable-override]
+    handle_tool_error: bool | str | Callable[[ToolException], str] | None = True  # ty: ignore[incompatible-mutable-override]
 
     apify_token: SecretStr | None = Field(
         default_factory=_apify_token_secret_factory,
