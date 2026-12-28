@@ -139,3 +139,5 @@ def test_tool_smoke(
     assert parsed['items'], 'the run returned no items'
     # Some Actors report a failed scrape as an item with an error key, not as a failed run.
     assert 'error' not in parsed['items'][0], parsed['items'][0]
+    # A notice flags placeholder data, such as the Twitter Actor's demo items on the free plan.
+    assert 'notice' not in parsed, parsed.get('notice')
