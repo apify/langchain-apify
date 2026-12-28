@@ -47,6 +47,12 @@ jobs:
         run: uv run poe install-dev
 
       - name: Run live scraper tests
-        run: uv run poe live-scraper-tests
+        # Without a token every test is skipped and the run would pass, so fail it instead.
+        run: |
+          if [[ -z "${APIFY_TOKEN}" ]]; then
+            echo "::error::APIFY_TOKEN is empty. Check the APIFY_TEST_USER_PYTHON_SDK_API_TOKEN secret."
+            exit 1
+          fi
+          uv run poe live-scraper-tests
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TEST_USER_PYTHON_SDK_API_TOKEN }}
