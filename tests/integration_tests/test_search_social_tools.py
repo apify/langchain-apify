@@ -38,6 +38,9 @@ pytestmark = [
     pytest.mark.skipif(not _resolve_apify_token(), reason='APIFY_TOKEN not set'),
 ]
 
+# Targets are Apify's own pages and accounts, or the platform's own account where Apify has no
+# reachable one. The LinkedIn profile tools only take personal profiles, so they use a public figure.
+#
 # Each charge limit is the lowest the Actor accepts, or $0.05 where it sets no minimum.
 # The website content crawler bills platform usage, not events, so it gets none.
 _CASES = [
@@ -56,31 +59,35 @@ _CASES = [
     pytest.param(
         ApifyRAGWebBrowserTool,
         0.05,
-        {'query': 'what is apify?', 'max_results': 1},
+        {'query': 'https://docs.apify.com', 'max_results': 1},
         id='rag-web-browser',
     ),
     pytest.param(
         ApifyGoogleMapsTool,
         0.5,
-        {'query': 'coffee in San Francisco', 'max_results': 1},
+        {'query': 'Apify Prague', 'max_results': 1},
         id='google-maps',
     ),
     pytest.param(
         ApifyYouTubeScraperTool,
         0.05,
-        {'search_query': 'python tutorial', 'max_results': 1},
+        {'search_query': 'https://www.youtube.com/@Apify', 'search_type': 'channel', 'max_results': 1},
         id='youtube',
     ),
     pytest.param(
         ApifyEcommerceScraperTool,
         1.0,
-        {'url': 'https://www.ebay.com/b/Laptops/175672', 'url_type': 'category', 'max_results': 1},
+        {
+            'url': 'https://warehouse-theme-metal.myshopify.com/collections/sales',
+            'url_type': 'category',
+            'max_results': 1,
+        },
         id='ecommerce',
     ),
     pytest.param(
         ApifyInstagramScraperTool,
         0.05,
-        {'search_type': 'hashtag', 'search_query': 'webdevelopment', 'max_results': 1},
+        {'search_type': 'user', 'search_query': 'instagram', 'max_results': 1},
         id='instagram',
     ),
     pytest.param(
@@ -92,7 +99,7 @@ _CASES = [
     pytest.param(
         ApifyLinkedInProfileSearchTool,
         0.2,
-        {'query': 'software engineer', 'max_results': 1},
+        {'query': 'Apify', 'max_results': 1},
         id='linkedin-search',
     ),
     pytest.param(
@@ -104,19 +111,19 @@ _CASES = [
     pytest.param(
         ApifyTwitterScraperTool,
         0.05,
-        {'search_query': 'web scraping', 'max_results': 1},
+        {'search_query': 'apify', 'search_mode': 'user', 'max_results': 1},
         id='twitter',
     ),
     pytest.param(
         ApifyTikTokScraperTool,
         0.5,
-        {'search_query': 'python', 'search_type': 'hashtag', 'max_results': 1},
+        {'search_query': 'apifytech', 'search_type': 'user', 'max_results': 1},
         id='tiktok',
     ),
     pytest.param(
         ApifyFacebookPostsScraperTool,
         0.05,
-        {'page_url': 'https://www.facebook.com/humansofnewyork/', 'max_results': 1},
+        {'page_url': 'https://www.facebook.com/facebook', 'max_results': 1},
         id='facebook',
     ),
 ]

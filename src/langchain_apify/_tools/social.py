@@ -225,7 +225,7 @@ class ApifyInstagramScraperTool(_ApifyGenericTool):
             tool = ApifyInstagramScraperTool()
             result = tool.invoke({
                 "search_type": "user",
-                "search_query": "apify",
+                "search_query": "instagram",
                 "max_results": 10,
             })
     """
