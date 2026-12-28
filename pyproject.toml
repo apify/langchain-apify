@@ -79,7 +79,8 @@ type-check = { cmd = "uv run ty check", help = "Run the type checker" }
 spell-check = { cmd = "uv run typos", help = "Check spelling" }
 unit-tests = { cmd = "uv run pytest --disable-socket --allow-unix-socket tests/unit_tests", help = "Run unit tests" }
 unit-tests-cov = { cmd = "uv run pytest --disable-socket --allow-unix-socket --cov=langchain_apify --cov-report=xml:coverage-unit.xml tests/unit_tests", help = "Run unit tests with an XML coverage report" }
-integration-tests = { cmd = "uv run pytest tests/integration_tests", help = "Run integration tests against the Apify platform" }
+integration-tests = { cmd = "uv run pytest -m 'not live_scrapers' tests/integration_tests", help = "Run integration tests against the Apify platform, without the live scraper smoke tests" }
+live-scraper-tests = { cmd = "uv run pytest -m live_scrapers tests/integration_tests", help = "Run the smoke tests that scrape live sites through the search and social tools" }
 check-code = { sequence = ["lint", "type-check", "spell-check", "check-imports", "unit-tests"], help = "Run all checks and unit tests" }
 
 [tool.poe.tasks.lint]
@@ -193,6 +194,7 @@ omit = ["tests/*"]
 addopts = "--strict-markers --strict-config --durations=5"
 markers = [
     "compile: mark placeholder test used to compile integration tests without running them",
+    "live_scrapers: mark smoke tests that scrape live sites, run on a weekly schedule instead of on every push",
 ]
 asyncio_mode = "auto"
 

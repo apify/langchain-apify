@@ -1,10 +1,7 @@
-"""Integration smoke tests for the search and social tools.
+"""Smoke tests that run each search and social tool once against its live Actor.
 
-Each test runs the tool's Actor once with the smallest input it accepts (one
-result, or one crawled page) and checks that the run succeeded and returned
-data. They require the ``APIFY_TOKEN`` environment variable, and one pass of
-all of them costs about $0.18 in Actor charges, most of it the LinkedIn
-profile search.
+Each test asks for a single result. A full pass costs about $0.18. They run
+weekly through ``poe live-scraper-tests``.
 """
 
 from __future__ import annotations
@@ -36,10 +33,10 @@ if TYPE_CHECKING:
 
     from langchain_core.tools import BaseTool
 
-pytestmark = pytest.mark.skipif(
-    not _resolve_apify_token(),
-    reason='APIFY_TOKEN not set',
-)
+pytestmark = [
+    pytest.mark.live_scrapers,
+    pytest.mark.skipif(not _resolve_apify_token(), reason='APIFY_TOKEN not set'),
+]
 
 # Each charge limit is the lowest the Actor accepts, or $0.05 where it sets no minimum.
 # The website content crawler bills platform usage, not events, so it gets none.
